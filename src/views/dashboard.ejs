@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Virtual Pet</title>
+    <style>
+        .stats-container { border: 1px solid #ccc; padding: 20px; width: 300px; }
+        .btn-group { margin-top: 10px; }
+        button { margin: 2px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Witaj w Virtual Pet!</h1>
+    
+    <% if (!pet) { %>
+        <h3>Nie masz jeszcze zwierzaka. Stwórz go:</h3>
+        <form action="/dashboard/create" method="POST">
+            <input type="text" name="name" placeholder="Imię zwierzaka" required>
+            <button type="submit">Adoptuj</button>
+        </form>
+    <% } else { %>
+        <div class="stats-container">
+            <h2>Imię: <%= pet.name %></h2>
+            <ul>
+                <li>Głód: <span id="hunger"><%= pet.hunger %></span>/100</li>
+                <li>Energia: <span id="energy"><%= pet.energy %></span>/100</li>
+                <li>Szczęście: <span id="happiness"><%= pet.happiness %></span>/100</li>
+            </ul>
+
+            <div class="btn-group">
+                <button onclick="updatePet('feed')">Nakarm (-10 Głód)</button>
+                <button onclick="updatePet('play')">Baw się (+10 Szczęście)</button>
+                <button onclick="updatePet('sleep')">Śpij (+20 Energia)</button>
+            </div>
+            <p><small>Stan aktualizuje się automatycznie co 5 sekund.</small></p>
+        </div>
+        
+        <br>
+        <a href="/logout">Wyloguj</a>
+
+        <script>
+            async function updatePet(actionType) {
+                try {
+                    const response = await fetch('/dashboard/update', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: actionType })
+                    });
+                    const data = await response.json();
+                    
+                    document.getElementById('hunger').innerText = data.hunger;
+                    document.getElementById('energy').innerText = data.energy;
+                    document.getElementById('happiness').innerText = data.happiness;
+                } catch (err) {
+                    console.error("Błąd aktualizacji:", err);
+                }
+            }
+
+            setInterval(() => {
+                updatePet('tick');
+            }, 5000);
+        </script>
+    <% } %>
+</body>
+</html>
